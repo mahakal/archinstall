@@ -798,6 +798,60 @@ sudo systemctl enable fstrim.timer
   ```
 - Clean pacman cache: `sudo pacman -Sc`
 - Increase cursor size: *System Settings → Appearance → Cursors*.
+- GPU Passthrough
+ ```bash
+#Dynamic Mode and iommu should be enabled in bios with Hybrid Mode
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 iommu=pt"
+
+#softdependency directive to load `vfio-pci` before the listed module
+printf '%s\n' \
+  'softdep nvidia pre: vfio-pci' \
+  'softdep nvidia_drm pre: vfio-pci' \
+  'softdep nvidia_modeset pre: vfio-pci' \
+  'softdep nvidia_uvm pre: vfio-pci' \
+  'softdep nouveau pre: vfio-pci' \
+  'softdep snd_hda_intel pre: vfio-pci' \
+  'options vfio-pci ids=10de:24dd,10de:228b disable_idle_d3=1' \
+  | sudo tee /etc/modprobe.d/vfio.conf
+
+#In docker compose
+# For RDP(KRDC) and Sunshine/Moonlight(Windows Virtual Driver Control and the related Virtual Display Driver and VB-CABLE Virtual Audio Driver). Can also consider Looking Glass (frame relay tool).
+VGA: "none"
+
+#Creates a virtual PCIe root port and passes through the GPU (01:00.0) and its HDMI audio (01:00.1) as a multifunction device
+ARGUMENTS: "-device pcie-root-port,id=pcie.1,bus=pcie.0,addr=1c.0,slot=1,chassis=1,multifunction=on -device vfio-pci,host=0000:01:00.0,bus=pcie.1,addr=00.0,multifunction=on -device vfio-pci,host=0000:01:00.1,bus=pcie.1,addr=00.1"
+
+devices:
+      - /dev/kvm
+      - /dev/net/tun
+      - /dev/vfio/vfio
+      - /dev/vfio/11
+
+## VFIO GPU passthrough requires pining(locking) all the VM's guest RAM in host memory for DMA, exceeding Docker's default 64KB memlock limit
+ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+
+ports:
+  - 8006:8006
+  - 3389:3389/tcp
+  - 3389:3389/udp
+  # Sunshine Streaming Ports
+  # Sunshine Streaming Ports
+  - 47984-47990:47984-47990/tcp
+  - 48010:48010/tcp
+  - 47998-48000:47998-48000/udp
+  - 48002:48002/udp
+  - 48010:48010/udp
+```
+- Freeing Nvidia from Kwin
+~/.config/environment.d/kwin.conf
+KWIN_DRM_DEVICES=/dev/dri/card1
+KWIN_RENDER_NODES=/dev/dri/renderD128
+~/.config/systemd/user/plasma-kwin_wayland.service.d/egl.conf
+[Service]
+Environment="__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json"
 
 ## 19. Browser extensions
 

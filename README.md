@@ -280,19 +280,32 @@ sudo pacman pacman-contrib plocate
 
 ```bash
 sudo pacman -S plasma kde-system-meta kde-graphics-meta kde-utilities-meta \
-  sddm ark
-sudo systemctl enable sddm NetworkManager
+  plasma-login-manager ark
+sudo systemctl enable plasma-login-manager NetworkManager
+sudo pacman -S wl-clipboard wlr-randr
 ```
 
-- **Yakuake → Ghostty**: Yakuake loses pane focus with multiple panes, and scrollback
+- **Yakuake → Ghostty**:
+  Yakuake loses pane focus with multiple panes, and scrollback
   caps at 1000 lines with no clean per-profile fix. Switched to Ghostty, autostarted via
   *System Settings → Startup and Shutdown → Autostart* with `--initial-window=false`.
-- Window decorations: *Appearance → Window Decorations* — no borders; add
+- Changed from sddm to plasma-login-manager(wayland based)
+- Window decorations: *
+  Appearance → Window Decorations* — no borders; add
   "Keep Below"/"Keep Above" to the titlebar button set.
-- **Middle-click paste**: disabled globally via *Workspace → General Behavior*
+- **Middle-click paste**:
+  disabled globally via *Workspace → General Behavior*
   (covers native Wayland apps); `xmousepasteblock` (AUR) + a user systemd service
   handles XWayland apps (Discord etc.) — both stowed via dotfiles.
   `systemctl --user enable –now xmousepasteblock.service`
+- **Battery Level**:
+  *System Settings → Notifications → Configure for Applications... → Power Management → Show in do not disturb mode*
+                                                                                                                                              *→ Power source connected/disconnected → Show a message in a pop-up*
+                                                                                                                                                                                                                 *→ Unselect Play a sound*
+  *System Settings → Power Management → On Battery → Change screen brightness → 10%*
+                                                                  *→ Configure Advanced Settings… → Low Level → 55%*
+                                                                                                                          *→ Critical Level → 10%*
+                                                                                                                          *→ Select Battery Protection*
 
 ## 8. Fonts
 

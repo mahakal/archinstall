@@ -576,7 +576,8 @@ net.core.bpf_jit_harden = 2
 fs.suid_dumpable = 0
 
 sudo nano /etc/default/grub
-GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 lockdown=integrity init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none slab_nomerge amd_iommu=on
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 lockdown=integrity init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none slab_nomerge"
+sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
 ```
 
@@ -772,7 +773,20 @@ Also stows: xmousepasteblock service, Ghostty config, retroarch/es-de configs, e
   [Service]
   TTYVTDisallocate=no
   ```
-- SSD/thin-provisioned storage trim: `sudo systemctl enable fstrim.timer`
+- SSD/thin-provisioned storage trim:
+```bash
+To verify TRIM support, run:
+lsblk --discard
+And check the values of DISC-GRAN (discard granularity) and DISC-MAX (discard max bytes) columns. Non-zero values indicate TRIM support.
+#https://wiki.archlinux.org/title/Solid_state_drive#TRIM
+
+/etc/default/grub
+# append :allow-discards to cryptdevice=UUID=1234-5678:cryptlvm
+GRUB_CMDLINE_LINUX_DEFAULT=cryptdevice=...:cryptlvm:allow-discards
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+
+sudo systemctl enable fstrim.timer
+```
 - Battery (TLP):
   ```bash
   sudo pacman -S tlp tlp-rdw

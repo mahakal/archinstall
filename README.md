@@ -266,7 +266,10 @@ sudo pacman -S vlc vlc-plugins-all mpv smplayer
 sudo pacman -S firefox
 
 # Utilities
-sudo pacman -S sudo vi nano dialog bash-completion git ffmpegthumbs packagekit-qt5 gparted tldr drill grc bat gdu fastfetch rsync lshw powertop inxi acpi htop tree reflector iotop mission-center
+sudo pacman -S sudo vi nano dialog bash-completion git ffmpegthumbs packagekit-qt5 gparted tldr drill grc bat gdu fastfetch rsync tree reflector
+
+# System Monitor
+sudo pacman -S btop atop iftop iotop powertop htop iotop sysdig s-tui perf wavemon lshw inxi mission-center acpi
 
 # atuin -> cmd history, fzf -> fuzzy finder, stow -> dotfile management, eza -> ls
 sudo pacman -S atuin fzf fish eza
